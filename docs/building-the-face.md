@@ -8,14 +8,17 @@ Ruby and Nokogiri for the text converter). `tools/face` wraps each step in `dock
 ## Layout
 
 The face is an UNA `Clockface` app in `face/`, started from the SDK's `ClockfaceRetro` example.
-It needs a clone of the [UNA SDK](https://github.com/UNAWatch/una-sdk) beside this repository,
-named `una-sdk`, or `UNA_SDK_DIR` pointing at one:
+It builds against the [UNA SDK](https://github.com/UNAWatch/una-sdk), pinned as the `una-sdk`
+submodule. Fetch it once after cloning (a shallow clone, about 250 MB):
 
-```text
-projects/
-├── una-sdk/
-└── swampface/
+```bash
+git submodule update --init
 ```
+
+`tools/face` uses the submodule. `UNA_SDK_DIR` points it at another SDK clone instead, and
+without either it falls back to a clone named `una-sdk` beside this repository. Dependabot
+proposes SDK bumps as pull requests that move the submodule to the newest commit on the SDK's
+`main`; CI runs the unit tests against it before you merge.
 
 The containers mount the SDK read-only at `/work/una-sdk` and this repository at
 `/work/swampface`, which keeps the TouchGFX paths in `face/Software/Apps/TouchGFX-GUI`
