@@ -1,0 +1,23 @@
+{
+  "manifest_version": 1,
+  "type": [
+    "clockface"
+  ],
+  "name": "Swampface",
+  "icon": "icon.png",
+  "binary": "Swampface_0.1.0.uapp",
+  "appVersion": "0.1.0",
+  "minKernelVersion": "1.4.0",
+  "requiredHardware": [],
+  "description": "Your swamp-club.com Rank and Season pass on your wrist, kept fresh by the Swampface relay app on your phone.",
+  "id": "3D9F503CB56463EE",
+  "supportsLaps": false,
+  "supportsDistance": false,
+  "supportsTrack": false,
+  "supportsHeartbeat": false,
+  "supportsElevation": false,
+  "supportsStep": false,
+  "supportsSpeed": "none",
+  "customMeasures": [],
+  "stravaExport": false
+}

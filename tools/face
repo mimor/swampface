@@ -1,0 +1,81 @@
+#!/usr/bin/env bash
+# Build, test and screenshot the face in disposable containers. Nothing is
+# installed on the host: every tool runs in the swampface-face-build image
+# (tools/docker/face.Dockerfile) with docker run --rm.
+#
+#   tools/face image     build the image (once, about 2.5 minutes, 2.6 GB)
+#   tools/face test      host unit tests (GoogleTest)
+#   tools/face sim       build the TouchGFX simulator (also regenerates texts,
+#                        fonts and images under face/.../generated)
+#   tools/face uapp      build the .uapp into face/Output
+#   tools/face screens   run the simulator headless in the watch look, once per
+#                        stats state in face/sim/states, into docs/screens
+#
+# UNA_SDK_DIR points at an SDK clone; by default the one beside this repo.
+set -euo pipefail
+
+repo="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+sdk="$(cd "${UNA_SDK_DIR:-$repo/../una-sdk}" && pwd)"
+image=swampface-face-build
+face_tz="${FACE_TZ:-Europe/Brussels}"
+
+run() {
+  docker run --rm --user "$(id -u):$(id -g)" \
+    -e HOME=/tmp -e TZ="$face_tz" -e UNA_SDK=/work/una-sdk \
+    -v "$sdk:/work/una-sdk:ro" -v "$repo:/work/swampface" \
+    -w /work/swampface/face "$image" bash -c "$1"
+}
+
+screens() {
+  local states="$repo/face/sim/states" work="$repo/_tmp/sim" now
+  now="$(date +%s)"
+  rm -rf "$work"
+  mkdir -p "$work" "$repo/docs/screens"
+  for dir in "$states"/*/; do
+    local state fs
+    state="$(basename "$dir")"
+    fs="$work/$state/fs"
+    mkdir -p "$fs" "$work/$state/out"
+    if [ -f "$dir/stats.json" ]; then
+      cp "$dir/stats.json" "$fs/stats.json"
+    fi
+    # A state with an age file is shown that many seconds after its fetch:
+    # the fetch time in the hand-written file is moved to match the clock.
+    if [ -f "$dir/age" ]; then
+      sed -i -E "s/\"ts\":[0-9]+/\"ts\":$((now - $(cat "$dir/age")))/" "$fs/stats.json"
+    fi
+    printf '0 log %s\n3000 screenshot %s\n+200 exit\n' "$state" "$state" > "$work/$state/run.txt"
+    run "cd Software/Apps/TouchGFX-GUI/build/bin && UNA_SIM_LOOK=watch ./simulator.out --headless \
+      --script /work/swampface/_tmp/sim/$state/run.txt --out /work/swampface/_tmp/sim/$state/out \
+      --fs-root /work/swampface/_tmp/sim/$state/fs"
+    cp "$work/$state/out/$state.png" "$repo/docs/screens/$state.png"
+    echo "docs/screens/$state.png"
+  done
+}
+
+case "${1:-}" in
+  image)
+    docker build -t "$image" -f "$repo/tools/docker/face.Dockerfile" \
+      "$sdk/Utilities/Scripts/app_packer"
+    ;;
+  test)
+    run 'cmake -G Ninja -S Tests -B build-tests -DCMAKE_BUILD_TYPE=Debug \
+           -DFETCHCONTENT_BASE_DIR=/work/swampface/_tmp/fetchcontent &&
+         cmake --build build-tests &&
+         ctest --test-dir build-tests --output-on-failure'
+    ;;
+  sim)
+    run 'cd Software/Apps/TouchGFX-GUI && make -f simulator/gcc/Makefile -j"$(nproc)"'
+    ;;
+  uapp)
+    run 'cmake -G Ninja -S Software/Apps/Swampface-CMake -B build && cmake --build build &&
+         arm-none-eabi-size Software/Apps/Swampface-CMake/build/*.elf'
+    ;;
+  screens)
+    screens
+    ;;
+  *)
+    sed -n '2,15p' "$0"
+    exit 2
+    ;;
+esac

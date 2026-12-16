@@ -1,0 +1,7 @@
+#include <touchgfx/hal/Types.hpp>
+
+FONT_GLYPH_LOCATION_FLASH_PRAGMA
+KEEP extern const uint8_t unicodes_Orbitron_Bold_26_2bpp_4[] FONT_GLYPH_LOCATION_FLASH_ATTRIBUTE = {
+    // Unicode: [0x2026, ellipsis]
+    0x55, 0x54, 0x51, 0xE1, 0xCB, 0x6F, 0x7F, 0xBE, 0xFC, 0xF6, 0xE7, 0xCB, 0x6F, 0x7F
+};
