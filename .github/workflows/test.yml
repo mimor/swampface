@@ -1,0 +1,31 @@
+name: Test
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: Face unit tests
+    runs-on: ubuntu-24.04
+    steps:
+      # The una-sdk submodule brings the UNA SDK at its pinned commit.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          submodules: true
+          persist-credentials: false
+
+      # The same image as locally (tools/docker/face.Dockerfile), built fresh, so
+      # a bump of the image or the SDK is tested as it will be used.
+      - name: Build the face image
+        run: tools/face image
+
+      - name: Unit tests
+        run: tools/face test
