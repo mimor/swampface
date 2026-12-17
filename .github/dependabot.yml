@@ -1,0 +1,30 @@
+# Weekly version updates. Minor and patch updates of each ecosystem arrive
+# together in one pull request; a major update gets a pull request of its own.
+version: 2
+updates:
+  - package-ecosystem: docker
+    directory: /tools/docker
+    schedule:
+      interval: weekly
+    groups:
+      docker-minor-and-patch:
+        update-types:
+          - minor
+          - patch
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      actions-minor-and-patch:
+        update-types:
+          - minor
+          - patch
+
+  # The UNA SDK, pinned as the una-sdk submodule. Its tags (sdk-v1.8.0) are not
+  # semver, so Dependabot proposes the newest commit on its main branch.
+  - package-ecosystem: gitsubmodule
+    directory: /
+    schedule:
+      interval: weekly

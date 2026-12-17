@@ -11,11 +11,20 @@
 #   tools/face screens   run the simulator headless in the watch look, once per
 #                        stats state in face/sim/states, into docs/screens
 #
-# UNA_SDK_DIR points at an SDK clone; by default the one beside this repo.
+# The SDK is the una-sdk submodule, at the commit this repo pins (run
+# git submodule update --init once). UNA_SDK_DIR points at another clone instead;
+# without either, the una-sdk clone beside this repo is used.
 set -euo pipefail
 
 repo="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-sdk="$(cd "${UNA_SDK_DIR:-$repo/../una-sdk}" && pwd)"
+if [ -n "${UNA_SDK_DIR:-}" ]; then
+  sdk_dir="$UNA_SDK_DIR"
+elif [ -e "$repo/una-sdk/.git" ]; then
+  sdk_dir="$repo/una-sdk"
+else
+  sdk_dir="$repo/../una-sdk"
+fi
+sdk="$(cd "$sdk_dir" && pwd)"
 image=swampface-face-build
 face_tz="${FACE_TZ:-Europe/Brussels}"
 
@@ -75,7 +84,7 @@ case "${1:-}" in
     screens
     ;;
   *)
-    sed -n '2,15p' "$0"
+    sed -n '2,17p' "$0"
     exit 2
     ;;
 esac
