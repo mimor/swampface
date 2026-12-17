@@ -6,7 +6,7 @@
 # app_packer folder, for its requirements.txt):
 #   docker build -t swampface-face-build -f tools/docker/face.Dockerfile \
 #     <una-sdk>/Utilities/Scripts/app_packer
-FROM ubuntu:24.04
+FROM ubuntu:26.04
 
 ARG ARM_GNU_VERSION=14.3.rel1
 
